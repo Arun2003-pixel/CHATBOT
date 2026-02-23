@@ -34,7 +34,7 @@ def call_llm(chat_history: List[Dict[str, str]], model: str = "gpt-4o-mini") -> 
             temperature=0.4,
         )
     except OpenAIError as e:
-        # Fallback message if the API call fails for any reason
+        
         return (
             "I'm having trouble reaching the question engine right now. "
             "Please check that the OpenAI API key is configured correctly, "
@@ -42,7 +42,6 @@ def call_llm(chat_history: List[Dict[str, str]], model: str = "gpt-4o-mini") -> 
             f"(Technical details: {e})"
         )
 
-    # Newer OpenAI responses expose message content here
     return response.choices[0].message.content if response.choices else ""
 
 
@@ -98,27 +97,23 @@ def main() -> None:
     render_sidebar()
     init_session_state()
 
-    # Initial greeting from the assistant
     if not st.session_state.messages:
         greeting = (
-            "Hello! I'm TalentScout, your hiring assistant.\n\n"
+            "Hello! I'm TalentScout, your hiring assistant by ARUN .\n\n"
             "I'll ask a few questions to understand your profile and tech stack, "
             "then generate some short technical questions to assess your skills.\n\n"
             "To get started, could you please share your **full name**?"
         )
         st.session_state.messages.append({"role": "assistant", "content": greeting})
 
-    # Display chat history
     for msg in st.session_state.messages:
         with st.chat_message(msg["role"]):
             st.markdown(msg["content"])
-
-    # If the conversation is already ended, don't accept further input
     if st.session_state.conversation_ended:
         st.info("The conversation has ended. Refresh the page to start a new session.")
         return
 
-    # Chat input
+   
     user_input = st.chat_input("Type your message here...")
 
     if user_input:
@@ -128,7 +123,6 @@ def main() -> None:
 
         st.session_state.messages.append({"role": "user", "content": user_input})
 
-        # Check for explicit end keywords at the app layer as a hard guardrail
         if contains_end_keyword(user_input):
             closing = (
                 "Thank you for speaking with TalentScout today. 🙏\n\n"
@@ -142,7 +136,6 @@ def main() -> None:
             st.session_state.conversation_ended = True
             return
 
-        # Call the LLM to get the assistant's reply
         with st.chat_message("assistant"):
             with st.spinner("Thinking..."):
                 reply = call_llm(st.session_state.messages)
